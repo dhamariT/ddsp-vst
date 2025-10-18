@@ -54,6 +54,8 @@ set(DDSP_SOURCES
     src/util/InputUtils.h
     src/util/HackatimeTracker.h
     src/util/HackatimeTracker.cpp
+    src/util/UpdateChecker.h
+    src/util/UpdateChecker.cpp
 )
 
 set(DDSP_ASSETS
