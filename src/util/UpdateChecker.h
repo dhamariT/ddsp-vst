@@ -79,7 +79,7 @@ private:
     UpdateInfo latestUpdate;
     std::unique_ptr<juce::URL::DownloadTask> downloadTask;
 
-    static constexpr const char* updateUrl = "https://api.github.com/repos/magenta/ddsp-vst/releases/latest";
+    static constexpr const char* updateUrl = "https://api.github.com/repos/dhamarit/ddsp-vst/releases/latest";
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (UpdateChecker)
 };
