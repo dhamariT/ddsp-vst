@@ -20,6 +20,7 @@ limitations under the License.
 
 #include "PluginProcessor.h"
 #include "ui/ContentComponent.h"
+#include "ui/ApiKeyDialog.h"
 
 //==============================================================================
 /**
@@ -35,6 +36,7 @@ public:
 private:
     DDSPAudioProcessor& audioProcessor;
     ContentComponent contentComponent;
+    std::unique_ptr<ApiKeyDialog> apiKeyDialog;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DDSPAudioProcessorEditor)
 };

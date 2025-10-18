@@ -44,7 +44,7 @@ private:
     void changeDDSPModel();
 
     std::unique_ptr<juce::ComboBox> modelList;
-    std::unique_ptr<juce::Drawable> ddspLogo;
+    std::unique_ptr<juce::Label> logoLabel;
     std::unique_ptr<juce::Label> modelsLabel;
     std::unique_ptr<juce::Label> versionLabel;
     std::unique_ptr<juce::TextButton> customModelsButton;

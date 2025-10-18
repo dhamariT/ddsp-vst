@@ -46,10 +46,14 @@ set(DDSP_SOURCES
     src/ui/BottomPanelComponent.cpp
     src/ui/ContentComponent.h
     src/ui/ContentComponent.cpp
+    src/ui/ApiKeyDialog.h
+    src/ui/ApiKeyDialog.cpp
 
     # util
     src/util/Constants.h
     src/util/InputUtils.h
+    src/util/HackatimeTracker.h
+    src/util/HackatimeTracker.cpp
 )
 
 set(DDSP_ASSETS
@@ -58,6 +62,9 @@ set(DDSP_ASSETS
     assets/icons/info_icon.svg
     assets/icons/refresh_icon.svg
     assets/icons/logo_thin.svg
+
+    # Custom fonts
+    assets/fonts/DS-DIGIB.ttf
 
     # pitch detection model
     models/pitch-detection/extract_features_micro.tflite

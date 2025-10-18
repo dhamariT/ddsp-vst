@@ -44,8 +44,18 @@ TopPanelComponent::TopPanelComponent (DDSPAudioProcessor& p) : audioProcessor (p
     lookAndFeel.setColour (juce::PopupMenu::textColourId, juce::Colour (DDSPColourPalette::kLabelTextColour));
     lookAndFeel.setColour (juce::PopupMenu::highlightedTextColourId, juce::Colour (DDSPColourPalette::kMagenta));
 
-    ddspLogo = juce::Drawable::createFromImageData (BinaryData::logo_thin_svg, BinaryData::logo_thin_svgSize);
-    addAndMakeVisible (ddspLogo.get());
+    // Create custom font logo label
+    logoLabel.reset (new juce::Label ("logo", "hackatime"));
+    addAndMakeVisible (logoLabel.get());
+
+    // Load custom font from binary data
+    auto typeface = juce::Typeface::createSystemTypefaceFor (BinaryData::DSDIGIB_ttf, BinaryData::DSDIGIB_ttfSize);
+    juce::Font customFont (typeface);
+    customFont.setHeight (48.0f);
+
+    logoLabel->setFont (customFont);
+    logoLabel->setJustificationType (juce::Justification::centredLeft);
+    logoLabel->setColour (juce::Label::textColourId, juce::Colours::white);
 
     const auto versionString = "Version " + juce::String (ProjectInfo::versionString);
     versionLabel.reset (new juce::Label ("new label", TRANS (versionString)));
@@ -99,7 +109,7 @@ TopPanelComponent::TopPanelComponent (DDSPAudioProcessor& p) : audioProcessor (p
 TopPanelComponent::~TopPanelComponent()
 {
     modelList = nullptr;
-    ddspLogo = nullptr;
+    logoLabel = nullptr;
     customModelsButton = nullptr;
     refreshButton = nullptr;
     infoButton = nullptr;
@@ -204,8 +214,7 @@ void TopPanelComponent::resized()
 
     auto logoArea = topArea;
     logoArea.removeFromLeft (logoPadding);
-    ddspLogo->setTransformToFit (logoArea.removeFromLeft (150).toFloat().reduced (kPadding),
-                                 juce::RectanglePlacement::centred);
+    logoLabel->setBounds (logoArea.removeFromLeft (250).reduced (kPadding));
 
     juce::FlexBox fbTop;
     fbTop.flexWrap = juce::FlexBox::Wrap::noWrap;

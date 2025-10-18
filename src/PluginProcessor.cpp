@@ -36,7 +36,10 @@ DDSPAudioProcessor::DDSPAudioProcessor (bool st)
       singleThreaded (st),
       tree (*this, nullptr, "PARAMETERS", createParameterLayout())
 {
-    // Audio processor initialized
+    // Initialize Hackatime tracker
+    // Host info will be set later when the plugin is loaded in a DAW
+    hackatimeTracker.setHostInfo ("DAW", "Music Production Host");
+    hackatimeTracker.setProjectName ("Music Production");
 }
 
 DDSPAudioProcessor::~DDSPAudioProcessor() {}
@@ -130,6 +133,16 @@ void DDSPAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 {
     juce::ScopedNoDenormals noDenormals;
 
+    // Track MIDI activity
+    for (const auto metadata : midiMessages)
+    {
+        auto message = metadata.getMessage();
+        if (message.isNoteOn())
+        {
+            hackatimeTracker.trackMidiActivity (message.getNoteNumber(), message.getVelocity() / 127.0f);
+        }
+    }
+
     // Process MIDI messages
     midiProcessor.processMidiMessages (midiMessages);
 
@@ -139,6 +152,9 @@ void DDSPAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     // Calculate RMS and pitch for display
     currentRMS = buffer.getRMSLevel (0, 0, buffer.getNumSamples());
     currentPitch = audioFeatures.f0_hz;
+
+    // Track audio processing activity
+    hackatimeTracker.trackAudioProcessing (currentRMS, audioFeatures.f0_hz);
 
     // Clear input buffer (we'll replace with synthesized audio)
     buffer.clear();
@@ -223,3 +239,5 @@ float DDSPAudioProcessor::getRMS() const { return currentRMS; }
 float DDSPAudioProcessor::getPitch() const { return currentPitch; }
 
 juce::AudioProcessorValueTreeState& DDSPAudioProcessor::getValueTree() { return tree; }
+
+ddsp::HackatimeTracker& DDSPAudioProcessor::getHackatimeTracker() { return hackatimeTracker; }

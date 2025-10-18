@@ -19,6 +19,7 @@ limitations under the License.
 #include "JuceHeader.h"
 
 #include "audio/MidiInputProcessor.h"
+#include "util/HackatimeTracker.h"
 
 //==============================================================================
 /**
@@ -67,6 +68,7 @@ public:
     float getRMS() const;
     float getPitch() const;
     juce::AudioProcessorValueTreeState& getValueTree();
+    ddsp::HackatimeTracker& getHackatimeTracker();
 
 private:
     bool singleThreaded = false;
@@ -77,6 +79,9 @@ private:
     // Audio processing components
     ddsp::MidiInputProcessor midiProcessor;
     juce::Reverb reverb;
+
+    // Activity tracking
+    ddsp::HackatimeTracker hackatimeTracker;
 
     // Audio metrics
     float currentRMS = 0.0f;

@@ -22,6 +22,37 @@ DDSPAudioProcessorEditor::DDSPAudioProcessorEditor (DDSPAudioProcessor& p)
 {
     addAndMakeVisible (contentComponent);
 
+    // Create API key dialog
+    apiKeyDialog.reset (new ApiKeyDialog (audioProcessor));
+    addAndMakeVisible (apiKeyDialog.get());
+
+    // Show dialog if needed
+    if (apiKeyDialog->shouldShow())
+    {
+        apiKeyDialog->setVisible (true);
+        apiKeyDialog->toFront (true);
+    }
+    else
+    {
+        apiKeyDialog->setVisible (false);
+
+        // Load API key from storage and enable tracking
+        juce::PropertiesFile::Options options;
+        options.applicationName = "DDSPEffect";
+        options.filenameSuffix = ".settings";
+        options.folderName = "DDSPEffect";
+        options.osxLibrarySubFolder = "Application Support";
+
+        juce::PropertiesFile props (options);
+        juce::String savedKey = props.getValue ("hackatime_api_key", "");
+
+        if (savedKey.isNotEmpty())
+        {
+            audioProcessor.getHackatimeTracker().setApiKey (savedKey);
+            audioProcessor.getHackatimeTracker().setEnabled (true);
+        }
+    }
+
     setSize (656, 672);
     setResizable (true, true);
     setResizeLimits (656, 624, 1200, 800);
@@ -33,4 +64,8 @@ void DDSPAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
     contentComponent.setBounds (area);
+
+    // Make dialog cover the entire area
+    if (apiKeyDialog != nullptr)
+        apiKeyDialog->setBounds (area);
 }
