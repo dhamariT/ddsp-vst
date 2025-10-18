@@ -23,18 +23,22 @@ ApiKeyDialog::ApiKeyDialog (DDSPAudioProcessor& p) : audioProcessor (p)
     // Title label
     titleLabel.reset (new juce::Label ("title", "Hackatime API Key Required"));
     addAndMakeVisible (titleLabel.get());
-    titleLabel->setFont (juce::Font (24.0f, juce::Font::bold));
+    titleLabel->setFont (juce::Font (kFont, 20.0f, juce::Font::bold)
+                             .withTypefaceStyle ("Bold")
+                             .withExtraKerningFactor (kKerningFactor));
     titleLabel->setJustificationType (juce::Justification::centred);
-    titleLabel->setColour (juce::Label::textColourId, juce::Colours::white);
+    titleLabel->setColour (juce::Label::textColourId, juce::Colour (DDSPColourPalette::kLabelTextColour));
 
     // Instruction label
     instructionLabel.reset (new juce::Label ("instruction",
         "To track your music production time, please enter your Hackatime API key.\n\n"
         "Don't have one? Click 'Get API Key' to create a free account."));
     addAndMakeVisible (instructionLabel.get());
-    instructionLabel->setFont (juce::Font (14.0f));
+    instructionLabel->setFont (juce::Font (kFont, kTextSize, juce::Font::plain)
+                                   .withTypefaceStyle ("Regular")
+                                   .withExtraKerningFactor (kKerningFactor));
     instructionLabel->setJustificationType (juce::Justification::centred);
-    instructionLabel->setColour (juce::Label::textColourId, juce::Colours::white);
+    instructionLabel->setColour (juce::Label::textColourId, juce::Colour (DDSPColourPalette::kLabelTextColour));
 
     // API Key editor
     apiKeyEditor.reset (new juce::TextEditor ("apiKeyEditor"));
@@ -93,13 +97,23 @@ void ApiKeyDialog::paint (juce::Graphics& g)
         dialogHeight
     );
 
-    // Dialog background
-    g.setColour (juce::Colour (0xff2a2a2a));
-    g.fillRoundedRectangle (dialogBounds.toFloat(), 10.0f);
+    // Create rounded rectangle path for dialog
+    juce::Path dialogPath;
+    dialogPath.addRoundedRectangle (dialogBounds.getX(),
+                                    dialogBounds.getY(),
+                                    dialogBounds.getWidth(),
+                                    dialogBounds.getHeight(),
+                                    kRoundedRectangleCornerSize,
+                                    kRoundedRectangleCornerSize,
+                                    true, true, true, true);
 
-    // Dialog border
-    g.setColour (juce::Colour (DDSPColourPalette::kMagenta));
-    g.drawRoundedRectangle (dialogBounds.toFloat(), 10.0f, 2.0f);
+    // Draw drop shadow
+    juce::DropShadow ds (juce::Colours::black.withMultipliedAlpha (0.4f), 4, juce::Point<int> (0, 0));
+    ds.drawForPath (g, dialogPath);
+
+    // Dialog background - use kGrey like other panels
+    g.setColour (juce::Colour (DDSPColourPalette::kGrey));
+    g.fillPath (dialogPath);
 }
 
 void ApiKeyDialog::resized()
@@ -112,30 +126,40 @@ void ApiKeyDialog::resized()
         (bounds.getHeight() - dialogHeight) / 2,
         dialogWidth,
         dialogHeight
-    ).reduced (30);
+    ).reduced (kPadding * 4);  // Use consistent padding
 
     auto area = dialogBounds;
 
     // Title
     titleLabel->setBounds (area.removeFromTop (40));
-    area.removeFromTop (10);
+    area.removeFromTop (kPadding);
 
     // Instructions
     instructionLabel->setBounds (area.removeFromTop (80));
-    area.removeFromTop (20);
+    area.removeFromTop (kPadding * 2);
 
     // API Key input
     apiKeyEditor->setBounds (area.removeFromTop (30));
-    area.removeFromTop (20);
+    area.removeFromTop (kPadding * 2);
 
-    // Buttons
+    // Buttons - use FlexBox for consistent alignment
     auto buttonArea = area.removeFromTop (40);
-    auto buttonWidth = 150;
-    auto spacing = 20;
 
-    getLinkButton->setBounds (buttonArea.removeFromLeft (buttonWidth));
-    buttonArea.removeFromLeft (spacing);
-    submitButton->setBounds (buttonArea.removeFromLeft (buttonWidth));
+    juce::FlexBox fbButtons;
+    fbButtons.flexWrap = juce::FlexBox::Wrap::noWrap;
+    fbButtons.flexDirection = juce::FlexBox::Direction::row;
+    fbButtons.justifyContent = juce::FlexBox::JustifyContent::center;
+    fbButtons.alignItems = juce::FlexBox::AlignItems::center;
+
+    fbButtons.items.add (juce::FlexItem (*getLinkButton)
+                            .withWidth (150)
+                            .withHeight (40)
+                            .withMargin (juce::FlexItem::Margin (0, kPadding, 0, 0)));
+    fbButtons.items.add (juce::FlexItem (*submitButton)
+                            .withWidth (150)
+                            .withHeight (40));
+
+    fbButtons.performLayout (buttonArea);
 }
 
 bool ApiKeyDialog::shouldShow() const
