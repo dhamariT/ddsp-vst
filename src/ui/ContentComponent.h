@@ -31,6 +31,8 @@ public:
     void paint (juce::Graphics& g) override;
     void resized() override;
 
+    void setSettingsButtonCallback (std::function<void()> callback);
+
 private:
     void updateModelMetadata();
     DDSPAudioProcessor& audioProcessor;

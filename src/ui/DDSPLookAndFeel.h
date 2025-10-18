@@ -253,3 +253,14 @@ public:
     {
     }
 };
+
+class SettingsButtonLookAndFeel : public IconButtonLookAndFeel
+{
+public:
+    SettingsButtonLookAndFeel()
+        : IconButtonLookAndFeel (
+            juce::DrawableImage::createFromImageData (BinaryData::nounsettingsbutton904770_svg,
+                                                      BinaryData::nounsettingsbutton904770_svgSize))
+    {
+    }
+};

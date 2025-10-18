@@ -26,6 +26,9 @@ DDSPAudioProcessorEditor::DDSPAudioProcessorEditor (DDSPAudioProcessor& p)
     apiKeyDialog.reset (new ApiKeyDialog (audioProcessor));
     addAndMakeVisible (apiKeyDialog.get());
 
+    // Connect settings button callback
+    contentComponent.setSettingsButtonCallback ([this] { onSettingsClicked(); });
+
     // Show dialog if needed
     if (apiKeyDialog->shouldShow())
     {
@@ -63,9 +66,19 @@ DDSPAudioProcessorEditor::~DDSPAudioProcessorEditor() {}
 void DDSPAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
+
     contentComponent.setBounds (area);
 
     // Make dialog cover the entire area
     if (apiKeyDialog != nullptr)
-        apiKeyDialog->setBounds (area);
+        apiKeyDialog->setBounds (getLocalBounds());
+}
+
+void DDSPAudioProcessorEditor::onSettingsClicked()
+{
+    if (apiKeyDialog != nullptr)
+    {
+        apiKeyDialog->setVisible (true);
+        apiKeyDialog->toFront (true);
+    }
 }

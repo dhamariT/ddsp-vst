@@ -38,5 +38,7 @@ private:
     ContentComponent contentComponent;
     std::unique_ptr<ApiKeyDialog> apiKeyDialog;
 
+    void onSettingsClicked();
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DDSPAudioProcessorEditor)
 };

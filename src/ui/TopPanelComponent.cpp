@@ -104,6 +104,16 @@ TopPanelComponent::TopPanelComponent (DDSPAudioProcessor& p) : audioProcessor (p
         juce::URL infoUrl (kInfoUrl.data());
         infoUrl.launchInDefaultBrowser();
     };
+
+    settingsButton.reset (new juce::TextButton (""));
+    addAndMakeVisible (settingsButton.get());
+    settingsButton->setLookAndFeel (&settingsButtonLookAndFeel);
+    settingsButton->setColour (juce::TextButton::ColourIds::buttonColourId,
+                               juce::Colour (DDSPColourPalette::kMagentaHeader));
+    settingsButton->onClick = [this] {
+        if (settingsButtonCallback)
+            settingsButtonCallback();
+    };
 }
 
 TopPanelComponent::~TopPanelComponent()
@@ -176,6 +186,7 @@ void TopPanelComponent::resized()
     const int customModelsButtonWidth = height;
     const int refreshButtonWidth = height;
     const int infoButtonWidth = height;
+    const int settingsButtonWidth = height * 2;  // 2x larger
     const int urlButtonWidth = 120;
     const float logoPadding = 22.0f;
     const float margin = 8.0f;
@@ -212,9 +223,26 @@ void TopPanelComponent::resized()
 
     fbBottom.performLayout (bottomArea);
 
+    // Position logo and settings button together using FlexBox
     auto logoArea = topArea;
     logoArea.removeFromLeft (logoPadding);
-    logoLabel->setBounds (logoArea.removeFromLeft (250).reduced (kPadding));
+
+    juce::FlexBox fbLogo;
+    fbLogo.flexWrap = juce::FlexBox::Wrap::noWrap;
+    fbLogo.flexDirection = juce::FlexBox::Direction::row;
+    fbLogo.justifyContent = juce::FlexBox::JustifyContent::flexStart;
+    fbLogo.alignItems = juce::FlexBox::AlignItems::center;
+
+    fbLogo.items.add (juce::FlexItem (*logoLabel)
+                          .withWidth (250)
+                          .withHeight (60)
+                          .withMargin (juce::FlexItem::Margin (0, 8, 0, 0)));
+    fbLogo.items.add (juce::FlexItem (*settingsButton)
+                          .withWidth (settingsButtonWidth)
+                          .withHeight (settingsButtonWidth)
+                          .withAlignSelf (juce::FlexItem::AlignSelf::center));
+
+    fbLogo.performLayout (logoArea.removeFromLeft (300));
 
     juce::FlexBox fbTop;
     fbTop.flexWrap = juce::FlexBox::Wrap::noWrap;
@@ -233,6 +261,11 @@ void TopPanelComponent::resized()
                          .withAlignSelf (juce::FlexItem::AlignSelf::flexEnd));
 
     fbTop.performLayout (topArea);
+}
+
+void TopPanelComponent::setSettingsButtonCallback (std::function<void()> callback)
+{
+    settingsButtonCallback = callback;
 }
 
 void TopPanelComponent::changeDDSPModel()

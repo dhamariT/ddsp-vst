@@ -41,6 +41,9 @@ BottomPanelComponent::BottomPanelComponent (DDSPAudioProcessor& p) : audioProces
     buttonGroup->addListener (this);
     jassert (! groupNames.empty());
     showSliderGroup (groupNames[0]);
+
+    dashboardButton.reset (new juce::HyperlinkButton ("View Dashboard", juce::URL ("https://hackatime.hackclub.com/my/projects")));
+    addAndMakeVisible (dashboardButton.get());
 }
 
 BottomPanelComponent::~BottomPanelComponent()
@@ -50,6 +53,7 @@ BottomPanelComponent::~BottomPanelComponent()
 
     buttonGroup->removeListener (this);
     buttonGroup = nullptr;
+    dashboardButton = nullptr;
 }
 
 void BottomPanelComponent::paint (juce::Graphics& g)
@@ -76,6 +80,7 @@ void BottomPanelComponent::paint (juce::Graphics& g)
 void BottomPanelComponent::resized()
 {
     auto localArea = getLocalBounds();
+    dashboardButton->setBounds (localArea.removeFromTop(20).removeFromRight(120).translated(0, 10));
     buttonGroup->setBounds (localArea.removeFromBottom (48));
 
     const float sliderWidth = 128.0f;

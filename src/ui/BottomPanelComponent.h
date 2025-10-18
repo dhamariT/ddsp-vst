@@ -47,6 +47,7 @@ private:
     std::map<juce::String, std::vector<std::unique_ptr<SliderWithDynamicLabel>>> sliderGroups;
     std::vector<std::unique_ptr<SliderAttach>> sliderAttachments;
     std::unique_ptr<RadioButtonGroupGomponent> buttonGroup;
+    std::unique_ptr<juce::HyperlinkButton> dashboardButton;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BottomPanelComponent)
 };

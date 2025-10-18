@@ -31,12 +31,15 @@ public:
     void paint (juce::Graphics& g) override;
     void resized() override;
 
+    void setSettingsButtonCallback (std::function<void()> callback);
+
 private:
     DDSPAudioProcessor& audioProcessor;
     DDSPLookAndFeel lookAndFeel;
     RefreshButtonLookAndFeel refreshButtonLookAndFeel;
     OpenFolderButtonLookAndFeel openFolderButtonLookAndFeel;
     InfoButtonLookAndFeel infoButtonLookAndFeel;
+    SettingsButtonLookAndFeel settingsButtonLookAndFeel;
 
     void openFileBrowser();
     void refreshModels();
@@ -51,6 +54,9 @@ private:
     std::unique_ptr<juce::TextButton> refreshButton;
     std::unique_ptr<juce::TextButton> urlButton;
     std::unique_ptr<juce::TextButton> infoButton;
+    std::unique_ptr<juce::TextButton> settingsButton;
+
+    std::function<void()> settingsButtonCallback;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TopPanelComponent)
 };

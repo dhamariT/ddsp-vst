@@ -83,6 +83,11 @@ ContentComponent::~ContentComponent()
     loudnessLabel = nullptr;
 }
 
+void ContentComponent::setSettingsButtonCallback (std::function<void()> callback)
+{
+    topPanel.setSettingsButtonCallback (callback);
+}
+
 //==============================================================================
 void ContentComponent::paint (juce::Graphics& g)
 {

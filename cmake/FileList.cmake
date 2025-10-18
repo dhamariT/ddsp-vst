@@ -62,6 +62,7 @@ set(DDSP_ASSETS
     assets/icons/info_icon.svg
     assets/icons/refresh_icon.svg
     assets/icons/logo_thin.svg
+    assets/icons/noun-settings-button-904770.svg
 
     # Custom fonts
     assets/fonts/DS-DIGIB.ttf
